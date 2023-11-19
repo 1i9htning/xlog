@@ -35,7 +35,7 @@ void XLogger::Initialize(std::string filePathAndName)
 
 void XLogger::Initialize()
 {
-    fileStream.open("./XLogger.txt", std::ios::out | std::ios::app);
+    fileStream.open("./XLog.txt", std::ios::out | std::ios::app);
 }
 
 void XLogger::Info(const char *format, ...)
@@ -113,4 +113,52 @@ std::string GetTime()
     oss << std::setfill('0') << std::setw(3) << ns_remainder << "]";
 
     return oss.str();
+}
+
+void XLog::Initialize(std::string fileName, std::string filePath)
+{
+    globalLogger.Initialize(fileName, filePath);
+}
+
+void XLog::Initialize(std::string filePathAndName)
+{
+    globalLogger.Initialize(filePathAndName);
+}
+
+void XLog::Initialize()
+{
+    globalLogger.Initialize();
+}
+
+void XLog::Info(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    char buffer[256];
+    vsnprintf(buffer, sizeof(buffer), format, args);
+    va_end(args);
+
+    globalLogger.Info(buffer);
+}
+
+void XLog::Warn(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    char buffer[256];
+    vsnprintf(buffer, sizeof(buffer), format, args);
+    va_end(args);
+
+    globalLogger.Warn(buffer);
+}
+
+void XLog::Error(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    char buffer[256];
+    vsnprintf(buffer, sizeof(buffer), format, args);
+    va_end(args);
+
+    globalLogger.Error(buffer);
 }
