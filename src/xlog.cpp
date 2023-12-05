@@ -89,7 +89,7 @@ void XLogger::Error(const char *format, ...)
 void XLogger::Write(std::string text)
 {
     std::lock_guard<std::mutex> guard(writeLock);
-    fileStream << text << "\n";
+    fileStream << text << std::endl;
 }
 
 std::string GetTime()
