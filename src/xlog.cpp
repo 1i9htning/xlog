@@ -27,16 +27,19 @@ XLogger::~XLogger()
 void XLogger::Initialize(std::string tmp_fileName, std::string tmp_filePath)
 {
     fileStream.open(tmp_filePath + tmp_fileName, std::ios::out | std::ios::app);
+    printf("XLOG >>> %s\n", (tmp_filePath + tmp_fileName).c_str());
 }
 
 void XLogger::Initialize(std::string filePathAndName)
 {
     fileStream.open(filePathAndName, std::ios::out | std::ios::app);
+    printf("XLOG >>> %s\n", filePathAndName.c_str());
 }
 
 void XLogger::Initialize()
 {
     fileStream.open("./XLog.txt", std::ios::out | std::ios::app);
+    printf("XLOG >>> %s\n", "./XLog.txt");
 }
 
 void XLogger::Info(const char *format, ...)

@@ -20,7 +20,7 @@ int main()
 
     // 全局记录器测试
     test = "ABCDEFG";
-    XLog::Initialize();
+    XLog::Initialize("C:/Users/Li9htning/Codes/XLog/XLog.txt");
     XLog::Info("%s", test.c_str());
     XLog::Info("%s", BINARY, test.c_str());
     test = "ABCDEFG";
