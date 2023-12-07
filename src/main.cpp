@@ -2,28 +2,31 @@
 
 int main()
 {
-    // int i = 99;
+    std::string test = "ABCDEFG";
 
-    // XLogger logger;
-    // logger.Initialize("Test.txt", "./");
-    // logger.Info("This is a small test");
+    // 局部记录器测试
+    XLogger logger;
+    logger.Initialize("Test.txt", "./");
+    logger.Info("%s", test.c_str());
+    logger.Info("%s", BINARY, test.c_str());
+    test = "ABCDEFG";
+    logger.Info("%s", OCTAL, test.c_str());
+    test = "ABCDEFG";
+    logger.Info("%s", DECIMAL, test.c_str());
+    test = "ABCDEFG";
+    logger.Info("%s", HEXADECIMAL, test.c_str());
 
-    // XLogger logger_2;
-    // logger_2.Initialize("./Test_2.txt");
-    // logger_2.Info("This is a small test");
+    printf("====================\n");
 
-    // XLogger logger_3("Test_3.txt", "./");
-    // logger_3.Info("This is a small test");
-
-    // XLogger logger_4("./Test_4.txt");
-    // logger_4.Info("This is a small test");
-
-    // XLogger logger_5;
-    // logger_5.Initialize();
-    // logger_5.Info("This is a small test");
-
-    // XLog::Initialize("GlobalTes.txt", "./");
-    // XLog::Info("Test , %x", i);
-    // XLog::Warn("Test , %f", float(i));
-    // XLog::Error("Test , %d", i);
+    // 全局记录器测试
+    test = "ABCDEFG";
+    XLog::Initialize();
+    XLog::Info("%s", test.c_str());
+    XLog::Info("%s", BINARY, test.c_str());
+    test = "ABCDEFG";
+    XLog::Info("%s", OCTAL, test.c_str());
+    test = "ABCDEFG";
+    XLog::Info("%s", DECIMAL, test.c_str());
+    test = "ABCDEFG";
+    XLog::Info("%s", HEXADECIMAL, test.c_str());
 }

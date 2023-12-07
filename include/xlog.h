@@ -2,7 +2,16 @@
 #include <fstream>
 #include <mutex>
 
+enum FormatType
+{
+    BINARY = 2,
+    OCTAL = 8,
+    DECIMAL = 10,
+    HEXADECIMAL = 16
+};
+
 extern std::string GetTime();
+extern void ConvertFormat(std::string &originData, FormatType type);
 
 class XLogger
 {
@@ -17,6 +26,10 @@ public:
     void Info(const char *format, ...);
     void Warn(const char *format, ...);
     void Error(const char *format, ...);
+
+    void Info(const char *format, FormatType type, ...);
+    void Warn(const char *format, FormatType type, ...);
+    void Error(const char *format, FormatType type, ...);
 
 private:
     void Write(std::string text);
@@ -35,4 +48,7 @@ namespace XLog
     void Info(const char *format, ...);
     void Warn(const char *format, ...);
     void Error(const char *format, ...);
+    void Info(const char *format, FormatType type, ...);
+    void Warn(const char *format, FormatType type, ...);
+    void Error(const char *format, FormatType type, ...);
 } // namespace XLog
