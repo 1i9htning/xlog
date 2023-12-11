@@ -1,8 +1,9 @@
 #include "xlog.h"
+#include <iostream>
 
 int main()
 {
-    std::string test = "ABCDEFG";
+    // std::string test = "ABCDEFG";
     // XLogger logger;
     // logger.Initialize("Test.txt", "./");
     // logger.Info("XXX: %s", test.c_str());
@@ -26,10 +27,9 @@ int main()
     // printf("====================\n");
 
     // // 全局记录器测试
-    XLog::Initialize("C:/Users/Li9htning/Codes/XLog/XLog.txt");
-    XLog::Info("%bs", test.c_str());
-    XLog::Info("%os", test.c_str());
-    XLog::Info("%ds", test.c_str());
-    XLog::Info("%hs", test.c_str());
-    // XLog::Info("%s", HEXADECIMAL, test.c_str());
+    // XLog::Initialize("C:/Users/Li9htning/Codes/XLog/XLog.txt");
+    // XLog::Debug("%bs", test.c_str());
+    // XLog::Info("%os", test.c_str());
+    // XLog::Warn("%ds", test.c_str());
+    // XLog::Error("%hs", test.c_str());
 }

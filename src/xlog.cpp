@@ -9,6 +9,22 @@
 
 XLogger globalLogger;
 
+// 定义 ANSI 转义序列以设置不同的颜色和样式
+
+const std::string DEBUG_TEXT = "[Debug]";
+const std::string INFO_TEXT = "[Info ]";
+const std::string WARN_TEXT = "[Warn ]";
+const std::string ERROR_TEXT = "[Error]";
+
+#define RED_TEXT "\033[31m"
+#define GREEN_TEXT "\033[32m"
+#define YELLOW_TEXT "\033[33m"
+#define BLUE_TEXT "\033[34m"
+#define MAGENTA_TEXT "\033[35m"
+#define CYAN_TEXT "\033[36m"
+#define WHITE_TEXT "\033[37m"
+#define RESET_TEXT "\033[0m"
+
 XLogger::XLogger() {}
 
 XLogger::XLogger(std::string tmp_fileName, std::string tmp_filePath)
@@ -44,45 +60,56 @@ void XLogger::Initialize()
     printf("XLOG >>> %s\n", "./XLog.txt");
 }
 
-void XLogger::Info(const char *format, ...)
+void XLogger::Info_Log(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
     std::string text = Processing(format, args);
     va_end(args);
 
-    std::string level("[Info]");
     std::string timestamp = GetTime();
-    auto information = level + " " + timestamp + " " + text;
+    auto information = INFO_TEXT + " " + timestamp + " " + text;
     std::cout << information << std::endl;
     Write(information);
 }
 
-void XLogger::Warn(const char *format, ...)
+void XLogger::Warn_Log(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
     std::string text = Processing(format, args);
     va_end(args);
 
-    std::string level("[Warn]");
     std::string timestamp = GetTime();
-    auto information = level + " " + timestamp + " " + text;
-    std::cout << information << std::endl;
+    auto information = WARN_TEXT + " " + timestamp + " " + text;
+    std::cout << YELLOW_TEXT << information << RESET_TEXT << std::endl;
     Write(information);
 }
 
-void XLogger::Error(const char *format, ...)
+void XLogger::Error_Log(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
     std::string text = Processing(format, args);
     va_end(args);
 
-    std::string level("[Erro]");
     std::string timestamp = GetTime();
-    auto information = level + " " + timestamp + " " + text;
-    std::cout << information << std::endl;
+    auto information = ERROR_TEXT + " " + timestamp + " " + text;
+    std::cout << RED_TEXT << information << RESET_TEXT << std::endl;
+    Write(information);
+}
+
+void XLogger::Debug_Log(const char *file, int line, const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    std::string text = Processing(format, args);
+    va_end(args);
+
+    std::string timestamp = GetTime();
+    std::string codePosition = GetCodePosition(file, line);
+    auto information = DEBUG_TEXT + " " + timestamp + " " + codePosition + " " + text;
+    std::cout << GREEN_TEXT << information << RESET_TEXT << std::endl;
     Write(information);
 }
 
@@ -107,34 +134,44 @@ void XLog::Initialize()
     globalLogger.Initialize();
 }
 
-void XLog::Info(const char *format, ...)
+void XLog::Info_Log(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
     std::string text = Processing(format, args);
     va_end(args);
 
-    globalLogger.Info(text.c_str());
+    globalLogger.Info_Log(text.c_str());
 }
 
-void XLog::Warn(const char *format, ...)
+void XLog::Warn_Log(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
     std::string text = Processing(format, args);
     va_end(args);
 
-    globalLogger.Warn(text.c_str());
+    globalLogger.Warn_Log(text.c_str());
 }
 
-void XLog::Error(const char *format, ...)
+void XLog::Error_Log(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
     std::string text = Processing(format, args);
     va_end(args);
 
-    globalLogger.Error(text.c_str());
+    globalLogger.Error_Log(text.c_str());
+}
+
+void XLog::Debug_Log(const char *file, int line, const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    std::string text = Processing(format, args);
+    va_end(args);
+
+    globalLogger.Debug_Log(file, line, text.c_str());
 }
 
 std::string Processing(const char *format, va_list args)
@@ -279,7 +316,7 @@ void ConvertFormat(std::string &originData, FormatType type)
         break;
 
     default:
-        originData = "///convert error///";
+        originData = "///convert Error_Log///";
         break;
     }
 
@@ -307,4 +344,11 @@ std::string GetTime()
     oss << std::setfill('0') << std::setw(3) << ns_remainder << "]";
 
     return oss.str();
+}
+
+std::string GetCodePosition(const char *file, int line)
+{
+    std::stringstream str_stream;
+    str_stream << "[" << file << ":" << line << "]";
+    return str_stream.str();
 }
