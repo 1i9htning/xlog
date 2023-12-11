@@ -2,19 +2,16 @@
 #include <fstream>
 #include <mutex>
 
-enum FormatType
-{
-    BINARY = 2,
-    OCTAL = 8,
-    DECIMAL = 10,
-    HEXADECIMAL = 16
-};
-
-extern std::string GetTime();
-extern void ConvertFormat(std::string &originData, FormatType type);
-
 class XLogger
 {
+    enum FormatType
+    {
+        BINARY = 2,
+        OCTAL = 8,
+        DECIMAL = 10,
+        HEXADECIMAL = 16
+    };
+
 public:
     XLogger();
     XLogger(std::string fileName, std::string filePath);
@@ -27,12 +24,11 @@ public:
     void Warn(const char *format, ...);
     void Error(const char *format, ...);
 
-    void Info(const char *format, FormatType type, ...);
-    void Warn(const char *format, FormatType type, ...);
-    void Error(const char *format, FormatType type, ...);
-
 private:
+    std::string Processing(const char *format, va_list args);
+    std::string GetTime();
     void Write(std::string text);
+    void ConvertFormat(std::string &originData, FormatType type);
 
     std::mutex writeLock;
 
@@ -48,7 +44,4 @@ namespace XLog
     void Info(const char *format, ...);
     void Warn(const char *format, ...);
     void Error(const char *format, ...);
-    void Info(const char *format, FormatType type, ...);
-    void Warn(const char *format, FormatType type, ...);
-    void Error(const char *format, FormatType type, ...);
 } // namespace XLog

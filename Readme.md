@@ -1,2 +1,17 @@
 >>>生成测试程序
 g++ -o XLogTest -Iinclude src/main.cpp src/xlog.cpp
+
+>>>参数详解
+
+%b 二进制
+%c 字符
+%d 十进制
+%f 浮点数
+%h 十六进制
+%o 八进制
+%s 字符串
+
+%bs 二进制串
+%os 八进制串
+%ds 十进制串
+%hs 十六进制串

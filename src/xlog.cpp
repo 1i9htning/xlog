@@ -46,11 +46,9 @@ void XLogger::Info(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), format, args);
+    std::string text = Processing(format, args);
     va_end(args);
 
-    std::string text(buffer);
     std::string level("[Info]");
     std::string timestamp = GetTime();
     auto information = level + " " + timestamp + " " + text;
@@ -62,11 +60,9 @@ void XLogger::Warn(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), format, args);
+    std::string text = Processing(format, args);
     va_end(args);
 
-    std::string text(buffer);
     std::string level("[Warn]");
     std::string timestamp = GetTime();
     auto information = level + " " + timestamp + " " + text;
@@ -78,11 +74,9 @@ void XLogger::Error(const char *format, ...)
 {
     va_list args;
     va_start(args, format);
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), format, args);
+    std::string text = Processing(format, args);
     va_end(args);
 
-    std::string text(buffer);
     std::string level("[Erro]");
     std::string timestamp = GetTime();
     auto information = level + " " + timestamp + " " + text;
@@ -90,136 +84,108 @@ void XLogger::Error(const char *format, ...)
     Write(information);
 }
 
-void XLogger::Info(const char *format, FormatType type, ...)
+std::string XLogger::Processing(const char *format, va_list args)
 {
-    va_list args;
-    va_start(args, format);
-
-    std::string text;
-    size_t len = strlen(format);
-
-    for (size_t i = 0; i < len; ++i)
+    std::stringstream str_stream;
+    char c;
+    while (c = *(format++))
     {
-        if (format[i] == '%' && i < len - 1 && format[i + 1] == 's')
+        if (c != '%')
         {
-            char *str_arg = va_arg(args, char *);
-            text += std::string(format, i); // 使用 format 的前半部分构建一个新的字符串
-            std::string convert_str(str_arg);
-            ConvertFormat(convert_str, type); // 使用 Convert 函数转换字符串
-            text += convert_str;
-            format += i + 2; // 移动 format 指针到下一个格式符的位置
-            len -= i + 2;
-            i = 0;
+            str_stream << c;
+            continue;
+        }
+
+        c = *(format++);
+
+        if (c == 'b')
+        {
+            if (*(format) == 's')
+            {
+                c = *(format++);
+                char *data = va_arg(args, char *);
+                std::string convert_str(data);
+                ConvertFormat(convert_str, BINARY);
+                str_stream << convert_str;
+            }
+            else
+            {
+                int data = va_arg(args, int);
+                for (int i = 7; i >= 0; --i)
+                {
+                    str_stream << ((data >> i) & 1);
+                }
+            }
+        }
+        else if (c == 'c')
+        {
+            int data = va_arg(args, int);
+            char charData = static_cast<char>(data);
+            str_stream << charData;
+        }
+        else if (c == 'd')
+        {
+            if (*(format) == 's')
+            {
+                c = *(format++);
+                char *data = va_arg(args, char *);
+                std::string convert_str(data);
+                ConvertFormat(convert_str, DECIMAL);
+                str_stream << convert_str;
+            }
+            else
+            {
+                int data = va_arg(args, int);
+                str_stream << std::dec << data;
+            }
+        }
+        else if (c == 'f')
+        {
+            double data = va_arg(args, double);
+            str_stream << data;
+        }
+        else if (c == 'h')
+        {
+            if (*(format) == 's')
+            {
+                c = *(format++);
+                char *data = va_arg(args, char *);
+                std::string convert_str(data);
+                ConvertFormat(convert_str, HEXADECIMAL);
+                str_stream << convert_str;
+            }
+            else
+            {
+                int data = va_arg(args, int);
+                str_stream << "0x" << std::hex << std::uppercase << data;
+            }
+        }
+        else if (c == 'o')
+        {
+            if (*(format) == 's')
+            {
+                c = *(format++);
+                char *data = va_arg(args, char *);
+                std::string convert_str(data);
+                ConvertFormat(convert_str, OCTAL);
+                str_stream << convert_str;
+            }
+            else
+            {
+                int data = va_arg(args, int);
+                str_stream << '0' << std::oct << data;
+            }
+        }
+        else if (c == 's')
+        {
+            char *data = va_arg(args, char *);
+            str_stream << data;
         }
     }
-
-    // 如果循环中没有替换掉 %s 的话，
-    // 则需要将整个 format 字符串加入到 text 的最后面
-    if (len > 0)
-    {
-        text += format;
-    }
-
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), text.c_str(), args);
-    va_end(args);
-
-    std::string level("[Info]");
-    std::string timestamp = GetTime();
-    auto information = level + " " + timestamp + " " + buffer;
-    std::cout << information << std::endl;
-    Write(information);
+    return str_stream.str();
 }
 
-void XLogger::Warn(const char *format, FormatType type, ...)
-{
-    va_list args;
-    va_start(args, format);
-
-    std::string text;
-    size_t len = strlen(format);
-
-    for (size_t i = 0; i < len; ++i)
-    {
-        if (format[i] == '%' && i < len - 1 && format[i + 1] == 's')
-        {
-            char *str_arg = va_arg(args, char *);
-            text += std::string(format, i); // 使用 format 的前半部分构建一个新的字符串
-            std::string convert_str(str_arg);
-            ConvertFormat(convert_str, type); // 使用 Convert 函数转换字符串
-            text += convert_str;
-            format += i + 2; // 移动 format 指针到下一个格式符的位置
-            len -= i + 2;
-            i = 0;
-        }
-    }
-
-    // 如果循环中没有替换掉 %s 的话，
-    // 则需要将整个 format 字符串加入到 text 的最后面
-    if (len > 0)
-    {
-        text += format;
-    }
-
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), text.c_str(), args);
-    va_end(args);
-
-    std::string level("[Warn]");
-    std::string timestamp = GetTime();
-    auto information = level + " " + timestamp + " " + buffer;
-    std::cout << information << std::endl;
-    Write(information);
-}
-
-void XLogger::Error(const char *format, FormatType type, ...)
-{
-    va_list args;
-    va_start(args, format);
-
-    std::string text;
-    size_t len = strlen(format);
-
-    for (size_t i = 0; i < len; ++i)
-    {
-        if (format[i] == '%' && i < len - 1 && format[i + 1] == 's')
-        {
-            char *str_arg = va_arg(args, char *);
-            text += std::string(format, i); // 使用 format 的前半部分构建一个新的字符串
-            std::string convert_str(str_arg);
-            ConvertFormat(convert_str, type); // 使用 Convert 函数转换字符串
-            text += convert_str;
-            format += i + 2; // 移动 format 指针到下一个格式符的位置
-            len -= i + 2;
-            i = 0;
-        }
-    }
-
-    // 如果循环中没有替换掉 %s 的话，
-    // 则需要将整个 format 字符串加入到 text 的最后面
-    if (len > 0)
-    {
-        text += format;
-    }
-
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), text.c_str(), args);
-    va_end(args);
-
-    std::string level("[Erro]");
-    std::string timestamp = GetTime();
-    auto information = level + " " + timestamp + " " + buffer;
-    std::cout << information << std::endl;
-    Write(information);
-}
-
-void XLogger::Write(std::string text)
-{
-    std::lock_guard<std::mutex> guard(writeLock);
-    fileStream << text << std::endl;
-}
-
-std::string GetTime()
+std::string XLogger::GetTime()
 {
     auto now = std::chrono::system_clock::now();
     auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch());
@@ -240,6 +206,60 @@ std::string GetTime()
     oss << std::setfill('0') << std::setw(3) << ns_remainder << "]";
 
     return oss.str();
+}
+
+void XLogger::ConvertFormat(std::string &originData, FormatType type)
+{
+    std::stringstream ss;
+    int num;
+
+    switch (type)
+    {
+    case BINARY:
+        for (char &c : originData)
+        {
+            num = static_cast<int>(c);
+            for (int i = 7; i >= 0; i--)
+            {
+                ss << ((num >> i) & 1);
+            }
+            ss << " ";
+        }
+        break;
+
+    case OCTAL:
+        for (char &c : originData)
+        {
+            ss << "0" << std::oct << static_cast<int>(c) << " ";
+        }
+        break;
+
+    case DECIMAL:
+        for (char &c : originData)
+        {
+            ss << static_cast<int>(c) << " ";
+        }
+        break;
+
+    case HEXADECIMAL:
+        for (char &c : originData)
+        {
+            ss << "0x" << std::hex << std::uppercase << static_cast<int>(c) << " ";
+        }
+        break;
+
+    default:
+        originData = "///convert error///";
+        break;
+    }
+
+    originData = ss.str();
+}
+
+void XLogger::Write(std::string text)
+{
+    std::lock_guard<std::mutex> guard(writeLock);
+    fileStream << text << std::endl;
 }
 
 void XLog::Initialize(std::string fileName, std::string filePath)
@@ -288,163 +308,4 @@ void XLog::Error(const char *format, ...)
     va_end(args);
 
     globalLogger.Error(buffer);
-}
-
-void XLog::Info(const char *format, FormatType type, ...)
-{
-    va_list args;
-    va_start(args, format);
-
-    std::string text;
-    size_t len = strlen(format);
-
-    for (size_t i = 0; i < len; ++i)
-    {
-        if (format[i] == '%' && i < len - 1 && format[i + 1] == 's')
-        {
-            char *str_arg = va_arg(args, char *);
-            text += std::string(format, i); // 使用 format 的前半部分构建一个新的字符串
-            std::string convert_str(str_arg);
-            ConvertFormat(convert_str, type); // 使用 Convert 函数转换字符串
-            text += convert_str;
-            format += i + 2; // 移动 format 指针到下一个格式符的位置
-            len -= i + 2;
-            i = 0;
-        }
-    }
-
-    // 如果循环中没有替换掉 %s 的话，
-    // 则需要将整个 format 字符串加入到 text 的最后面
-    if (len > 0)
-    {
-        text += format;
-    }
-
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), text.c_str(), args);
-    va_end(args);
-
-    globalLogger.Info(buffer);
-}
-
-void XLog::Warn(const char *format, FormatType type, ...)
-{
-    va_list args;
-    va_start(args, format);
-
-    std::string text;
-    size_t len = strlen(format);
-
-    for (size_t i = 0; i < len; ++i)
-    {
-        if (format[i] == '%' && i < len - 1 && format[i + 1] == 's')
-        {
-            char *str_arg = va_arg(args, char *);
-            text += std::string(format, i); // 使用 format 的前半部分构建一个新的字符串
-            std::string convert_str(str_arg);
-            ConvertFormat(convert_str, type); // 使用 Convert 函数转换字符串
-            text += convert_str;
-            format += i + 2; // 移动 format 指针到下一个格式符的位置
-            len -= i + 2;
-            i = 0;
-        }
-    }
-
-    // 如果循环中没有替换掉 %s 的话，
-    // 则需要将整个 format 字符串加入到 text 的最后面
-    if (len > 0)
-    {
-        text += format;
-    }
-
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), text.c_str(), args);
-    va_end(args);
-
-    globalLogger.Warn(buffer);
-}
-
-void XLog::Error(const char *format, FormatType type, ...)
-{
-    va_list args;
-    va_start(args, format);
-
-    std::string text;
-    size_t len = strlen(format);
-
-    for (size_t i = 0; i < len; ++i)
-    {
-        if (format[i] == '%' && i < len - 1 && format[i + 1] == 's')
-        {
-            char *str_arg = va_arg(args, char *);
-            text += std::string(format, i); // 使用 format 的前半部分构建一个新的字符串
-            std::string convert_str(str_arg);
-            ConvertFormat(convert_str, type); // 使用 Convert 函数转换字符串
-            text += convert_str;
-            format += i + 2; // 移动 format 指针到下一个格式符的位置
-            len -= i + 2;
-            i = 0;
-        }
-    }
-
-    // 如果循环中没有替换掉 %s 的话，
-    // 则需要将整个 format 字符串加入到 text 的最后面
-    if (len > 0)
-    {
-        text += format;
-    }
-
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), text.c_str(), args);
-    va_end(args);
-
-    globalLogger.Error(buffer);
-}
-
-void ConvertFormat(std::string &originData, FormatType type)
-{
-    std::stringstream ss;
-    int num;
-
-    switch (type)
-    {
-    case BINARY:
-        for (char &c : originData)
-        {
-            num = static_cast<int>(c);
-            for (int i = 7; i >= 0; i--)
-            {
-                ss << ((num >> i) & 1);
-            }
-            ss << " ";
-        }
-        break;
-
-    case OCTAL:
-        for (char &c : originData)
-        {
-            ss << "0" << std::oct << static_cast<int>(c) << " ";
-        }
-        break;
-
-    case DECIMAL:
-        for (char &c : originData)
-        {
-            ss << static_cast<int>(c) << " ";
-        }
-        break;
-
-    case HEXADECIMAL:
-        for (char &c : originData)
-        {
-            ss << "0x" << std::hex << std::uppercase << static_cast<int>(c) << " ";
-        }
-        break;
-
-    default:
-        originData = "///convert error///";
-        break;
-    }
-
-    originData = ss.str();
 }
