@@ -7,6 +7,8 @@
 #include <iostream>
 #include "xlog.h"
 
+XLogger globalLogger;
+
 XLogger::XLogger() {}
 
 XLogger::XLogger(std::string tmp_fileName, std::string tmp_filePath)
@@ -84,7 +86,58 @@ void XLogger::Error(const char *format, ...)
     Write(information);
 }
 
-std::string XLogger::Processing(const char *format, va_list args)
+void XLogger::Write(std::string text)
+{
+    std::lock_guard<std::mutex> guard(writeLock);
+    fileStream << text << std::endl;
+}
+
+void XLog::Initialize(std::string fileName, std::string filePath)
+{
+    globalLogger.Initialize(fileName, filePath);
+}
+
+void XLog::Initialize(std::string filePathAndName)
+{
+    globalLogger.Initialize(filePathAndName);
+}
+
+void XLog::Initialize()
+{
+    globalLogger.Initialize();
+}
+
+void XLog::Info(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    std::string text = Processing(format, args);
+    va_end(args);
+
+    globalLogger.Info(text.c_str());
+}
+
+void XLog::Warn(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    std::string text = Processing(format, args);
+    va_end(args);
+
+    globalLogger.Warn(text.c_str());
+}
+
+void XLog::Error(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    std::string text = Processing(format, args);
+    va_end(args);
+
+    globalLogger.Error(text.c_str());
+}
+
+std::string Processing(const char *format, va_list args)
 {
     std::stringstream str_stream;
     char c;
@@ -185,30 +238,7 @@ std::string XLogger::Processing(const char *format, va_list args)
     return str_stream.str();
 }
 
-std::string XLogger::GetTime()
-{
-    auto now = std::chrono::system_clock::now();
-    auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch());
-    auto time_from_epoch = ns.count();
-    auto sec = time_from_epoch / 1000000000;
-    auto ms = (time_from_epoch % 1000000000) / 1000000;
-    auto us = (time_from_epoch - sec * 1000000000 - ms * 1000000) / 1000;
-    auto ns_remainder = time_from_epoch - sec * 1000000000 - ms * 1000000 - us * 1000;
-
-    auto timer = std::chrono::system_clock::to_time_t(now);
-    auto tm = *std::localtime(&timer);
-
-    std::ostringstream oss;
-    oss << "[" << std::put_time(&tm, "%H:%M:");
-    oss << std::setfill('0') << std::setw(2) << sec % 60 << ".";
-    oss << std::setfill('0') << std::setw(3) << ms << ".";
-    oss << std::setfill('0') << std::setw(3) << us << ".";
-    oss << std::setfill('0') << std::setw(3) << ns_remainder << "]";
-
-    return oss.str();
-}
-
-void XLogger::ConvertFormat(std::string &originData, FormatType type)
+void ConvertFormat(std::string &originData, FormatType type)
 {
     std::stringstream ss;
     int num;
@@ -256,56 +286,25 @@ void XLogger::ConvertFormat(std::string &originData, FormatType type)
     originData = ss.str();
 }
 
-void XLogger::Write(std::string text)
+std::string GetTime()
 {
-    std::lock_guard<std::mutex> guard(writeLock);
-    fileStream << text << std::endl;
-}
+    auto now = std::chrono::system_clock::now();
+    auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch());
+    auto time_from_epoch = ns.count();
+    auto sec = time_from_epoch / 1000000000;
+    auto ms = (time_from_epoch % 1000000000) / 1000000;
+    auto us = (time_from_epoch - sec * 1000000000 - ms * 1000000) / 1000;
+    auto ns_remainder = time_from_epoch - sec * 1000000000 - ms * 1000000 - us * 1000;
 
-void XLog::Initialize(std::string fileName, std::string filePath)
-{
-    globalLogger.Initialize(fileName, filePath);
-}
+    auto timer = std::chrono::system_clock::to_time_t(now);
+    auto tm = *std::localtime(&timer);
 
-void XLog::Initialize(std::string filePathAndName)
-{
-    globalLogger.Initialize(filePathAndName);
-}
+    std::ostringstream oss;
+    oss << "[" << std::put_time(&tm, "%H:%M:");
+    oss << std::setfill('0') << std::setw(2) << sec % 60 << ".";
+    oss << std::setfill('0') << std::setw(3) << ms << ".";
+    oss << std::setfill('0') << std::setw(3) << us << ".";
+    oss << std::setfill('0') << std::setw(3) << ns_remainder << "]";
 
-void XLog::Initialize()
-{
-    globalLogger.Initialize();
-}
-
-void XLog::Info(const char *format, ...)
-{
-    va_list args;
-    va_start(args, format);
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), format, args);
-    va_end(args);
-
-    globalLogger.Info(buffer);
-}
-
-void XLog::Warn(const char *format, ...)
-{
-    va_list args;
-    va_start(args, format);
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), format, args);
-    va_end(args);
-
-    globalLogger.Warn(buffer);
-}
-
-void XLog::Error(const char *format, ...)
-{
-    va_list args;
-    va_start(args, format);
-    char buffer[256];
-    vsnprintf(buffer, sizeof(buffer), format, args);
-    va_end(args);
-
-    globalLogger.Error(buffer);
+    return oss.str();
 }

@@ -4,14 +4,6 @@
 
 class XLogger
 {
-    enum FormatType
-    {
-        BINARY = 2,
-        OCTAL = 8,
-        DECIMAL = 10,
-        HEXADECIMAL = 16
-    };
-
 public:
     XLogger();
     XLogger(std::string fileName, std::string filePath);
@@ -25,10 +17,7 @@ public:
     void Error(const char *format, ...);
 
 private:
-    std::string Processing(const char *format, va_list args);
-    std::string GetTime();
     void Write(std::string text);
-    void ConvertFormat(std::string &originData, FormatType type);
 
     std::mutex writeLock;
 
@@ -37,7 +26,6 @@ private:
 
 namespace XLog
 {
-    static XLogger globalLogger;
     void Initialize(std::string fileName, std::string filePath);
     void Initialize(std::string filePathAndName);
     void Initialize();
@@ -45,3 +33,15 @@ namespace XLog
     void Warn(const char *format, ...);
     void Error(const char *format, ...);
 } // namespace XLog
+
+enum FormatType
+{
+    BINARY = 2,
+    OCTAL = 8,
+    DECIMAL = 10,
+    HEXADECIMAL = 16
+};
+
+extern std::string Processing(const char *format, va_list args);
+extern void ConvertFormat(std::string &originData, FormatType type);
+extern std::string GetTime();
