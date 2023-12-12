@@ -328,19 +328,18 @@ std::string GetTime()
     auto now = std::chrono::system_clock::now();
     auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch());
     auto time_from_epoch = ns.count();
-    auto sec = time_from_epoch / 1000000000;
-    auto ms = (time_from_epoch % 1000000000) / 1000000;
-    auto us = (time_from_epoch - sec * 1000000000 - ms * 1000000) / 1000;
-    auto ns_remainder = time_from_epoch - sec * 1000000000 - ms * 1000000 - us * 1000;
 
     auto timer = std::chrono::system_clock::to_time_t(now);
     auto tm = *std::localtime(&timer);
 
     std::ostringstream oss;
-    oss << "[" << std::put_time(&tm, "%H:%M:");
-    oss << std::setfill('0') << std::setw(2) << sec % 60 << ".";
+    oss << "[" << std::put_time(&tm, "%Y-%m-%d %H:%M:");
+    oss << std::setfill('0') << std::setw(2) << tm.tm_sec << ".";
+    auto ms = (time_from_epoch % 1000000000) / 1000000;
     oss << std::setfill('0') << std::setw(3) << ms << ".";
+    auto us = (time_from_epoch % 1000000) / 1000;
     oss << std::setfill('0') << std::setw(3) << us << ".";
+    auto ns_remainder = time_from_epoch % 1000;
     oss << std::setfill('0') << std::setw(3) << ns_remainder << "]";
 
     return oss.str();
