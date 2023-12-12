@@ -2,10 +2,10 @@
 #include <fstream>
 #include <mutex>
 
-#define Info(format, ...) Info_Log(format, __VA_ARGS__)
-#define Warn(format, ...) Warn_Log(format, __VA_ARGS__)
-#define Error(format, ...) Error_Log(format, __VA_ARGS__)
-#define Debug(format, ...) Debug_Log(__FILE__, __LINE__, format, __VA_ARGS__)
+#define Info(format, ...) Info_Log(format, ##__VA_ARGS__)
+#define Warn(format, ...) Warn_Log(format, ##__VA_ARGS__)
+#define Error(format, ...) Error_Log(format, ##__VA_ARGS__)
+#define Debug(format, ...) Debug_Log(__FILE__, __LINE__, format, ##__VA_ARGS__)
 
 class XLogger
 {
