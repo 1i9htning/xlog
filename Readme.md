@@ -1,5 +1,8 @@
 >>>生成测试程序
-g++ -o XLogTest -Iinclude src/main.cpp src/xlog.cpp
+g++ -o bin/XLogTest -Iinc src/main.cpp src/xlog.cpp
+
+>>>生成动态链接库
+g++ -o lib/libxlog.so -Iinc -fPIC -shared src/xlog.cpp
 
 >>>参数详解
 
