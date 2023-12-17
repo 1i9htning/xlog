@@ -60,7 +60,7 @@ void XLogger::Initialize()
     printf("XLOG >>> %s\n", "./XLog.txt");
 }
 
-void XLogger::Info_Log(const char *format, ...)
+void XLogger::Info_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, format);
@@ -69,11 +69,13 @@ void XLogger::Info_Log(const char *format, ...)
 
     std::string timestamp = GetTime();
     auto information = INFO_TEXT + " " + timestamp + " " + text;
-    std::cout << information << std::endl;
+
+    if (printSwitch == true)
+        std::cout << information << std::endl;
     Write(information);
 }
 
-void XLogger::Warn_Log(const char *format, ...)
+void XLogger::Warn_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, format);
@@ -82,11 +84,12 @@ void XLogger::Warn_Log(const char *format, ...)
 
     std::string timestamp = GetTime();
     auto information = WARN_TEXT + " " + timestamp + " " + text;
-    std::cout << YELLOW_TEXT << information << RESET_TEXT << std::endl;
+    if (printSwitch == true)
+        std::cout << YELLOW_TEXT << information << RESET_TEXT << std::endl;
     Write(information);
 }
 
-void XLogger::Error_Log(const char *format, ...)
+void XLogger::Error_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, format);
@@ -95,11 +98,12 @@ void XLogger::Error_Log(const char *format, ...)
 
     std::string timestamp = GetTime();
     auto information = ERROR_TEXT + " " + timestamp + " " + text;
-    std::cout << RED_TEXT << information << RESET_TEXT << std::endl;
+    if (printSwitch == true)
+        std::cout << RED_TEXT << information << RESET_TEXT << std::endl;
     Write(information);
 }
 
-void XLogger::Debug_Log(const char *file, int line, const char *format, ...)
+void XLogger::Debug_Log(const char *file, int line, const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, format);
@@ -109,7 +113,8 @@ void XLogger::Debug_Log(const char *file, int line, const char *format, ...)
     std::string timestamp = GetTime();
     std::string codePosition = GetCodePosition(file, line);
     auto information = DEBUG_TEXT + " " + timestamp + " " + codePosition + " " + text;
-    std::cout << GREEN_TEXT << information << RESET_TEXT << std::endl;
+    if (printSwitch == true)
+        std::cout << GREEN_TEXT << information << RESET_TEXT << std::endl;
     Write(information);
 }
 
@@ -134,44 +139,44 @@ void XLog::Initialize()
     globalLogger.Initialize();
 }
 
-void XLog::Info_Log(const char *format, ...)
+void XLog::Info_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, format);
     std::string text = Processing(format, args);
     va_end(args);
 
-    globalLogger.Info_Log(text.c_str());
+    globalLogger.Info_Log(text.c_str(), printSwitch);
 }
 
-void XLog::Warn_Log(const char *format, ...)
+void XLog::Warn_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, format);
     std::string text = Processing(format, args);
     va_end(args);
 
-    globalLogger.Warn_Log(text.c_str());
+    globalLogger.Warn_Log(text.c_str(), printSwitch);
 }
 
-void XLog::Error_Log(const char *format, ...)
+void XLog::Error_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, format);
     std::string text = Processing(format, args);
     va_end(args);
 
-    globalLogger.Error_Log(text.c_str());
+    globalLogger.Error_Log(text.c_str(), printSwitch);
 }
 
-void XLog::Debug_Log(const char *file, int line, const char *format, ...)
+void XLog::Debug_Log(const char *file, int line, const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, format);
     std::string text = Processing(format, args);
     va_end(args);
 
-    globalLogger.Debug_Log(file, line, text.c_str());
+    globalLogger.Debug_Log(file, line, text.c_str(), printSwitch);
 }
 
 std::string Processing(const char *format, va_list args)
