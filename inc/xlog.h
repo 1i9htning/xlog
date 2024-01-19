@@ -23,6 +23,7 @@ public:
     void Initialize(std::string fileName, std::string filePath);
     void Initialize(std::string filePathAndName);
     void Initialize();
+    void SetSizeLimit(unsigned long long size);
     void Info_Log(const char *format, bool printSwitch, ...);
     void Warn_Log(const char *format, bool printSwitch, ...);
     void Error_Log(const char *format, bool printSwitch, ...);
@@ -30,6 +31,11 @@ public:
 
 private:
     void Write(std::string text);
+    void GetFileSize();
+
+    std::string filePathAndName;
+    unsigned long long sizeLimit;
+    unsigned long long fileSize;
 
     std::mutex writeLock;
 
@@ -41,6 +47,7 @@ namespace XLog
     void Initialize(std::string fileName, std::string filePath);
     void Initialize(std::string filePathAndName);
     void Initialize();
+    void SetSizeLimit(unsigned long long size);
     void Info_Log(const char *format, bool printSwitch, ...);
     void Warn_Log(const char *format, bool printSwitch, ...);
     void Error_Log(const char *format, bool printSwitch, ...);

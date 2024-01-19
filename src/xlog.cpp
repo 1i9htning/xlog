@@ -25,14 +25,14 @@ const std::string ERROR_TEXT = "[Error]";
 #define WHITE_TEXT "\033[37m"
 #define RESET_TEXT "\033[0m"
 
-XLogger::XLogger() {}
+XLogger::XLogger() : fileSize(0), sizeLimit(0) {}
 
-XLogger::XLogger(std::string tmp_fileName, std::string tmp_filePath)
+XLogger::XLogger(std::string tmp_fileName, std::string tmp_filePath) : fileSize(0), sizeLimit(0)
 {
     Initialize(tmp_fileName, tmp_filePath);
 }
 
-XLogger::XLogger(std::string filePathAndName)
+XLogger::XLogger(std::string filePathAndName) : fileSize(0), sizeLimit(0)
 {
     Initialize(filePathAndName);
 }
@@ -44,20 +44,28 @@ XLogger::~XLogger()
 
 void XLogger::Initialize(std::string tmp_fileName, std::string tmp_filePath)
 {
-    fileStream.open(tmp_filePath + tmp_fileName, std::ios::out | std::ios::app);
-    printf("XLOG >>> %s\n", (tmp_filePath + tmp_fileName).c_str());
+    filePathAndName = tmp_filePath + tmp_fileName;
+    fileStream.open(filePathAndName, std::ios::out | std::ios::app);
+    printf("XLOG >>> %s\n", filePathAndName.c_str());
 }
 
 void XLogger::Initialize(std::string filePathAndName)
 {
+    this->filePathAndName = filePathAndName;
     fileStream.open(filePathAndName, std::ios::out | std::ios::app);
     printf("XLOG >>> %s\n", filePathAndName.c_str());
 }
 
 void XLogger::Initialize()
 {
-    fileStream.open("./XLog.txt", std::ios::out | std::ios::app);
-    printf("XLOG >>> %s\n", "./XLog.txt");
+    filePathAndName = "./XLog.txt";
+    fileStream.open(filePathAndName, std::ios::out | std::ios::app);
+    printf("XLOG >>> %s\n", filePathAndName.c_str());
+}
+
+void XLogger::SetSizeLimit(unsigned long long size)
+{
+    sizeLimit = size;
 }
 
 void XLogger::Info_Log(const char *format, bool printSwitch, ...)
@@ -121,7 +129,21 @@ void XLogger::Debug_Log(const char *file, int line, const char *format, bool pri
 void XLogger::Write(std::string text)
 {
     std::lock_guard<std::mutex> guard(writeLock);
+
+    GetFileSize();
+    if (sizeLimit > 0 && fileSize >= sizeLimit)
+    {
+        fileStream.close();
+        fileStream.open(filePathAndName, std::ios::out);
+    }
+
     fileStream << text << std::endl;
+}
+
+void XLogger::GetFileSize()
+{
+    fileStream.seekp(0, fileStream.end);
+    fileSize = fileStream.tellp();
 }
 
 void XLog::Initialize(std::string fileName, std::string filePath)
@@ -137,6 +159,11 @@ void XLog::Initialize(std::string filePathAndName)
 void XLog::Initialize()
 {
     globalLogger.Initialize();
+}
+
+void XLog::SetSizeLimit(unsigned long long size)
+{
+    globalLogger.SetSizeLimit(size);
 }
 
 void XLog::Info_Log(const char *format, bool printSwitch, ...)
