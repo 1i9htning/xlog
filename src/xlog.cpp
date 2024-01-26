@@ -25,53 +25,53 @@ const std::string ERROR_TEXT = "[Error]";
 #define WHITE_TEXT "\033[37m"
 #define RESET_TEXT "\033[0m"
 
-XLogger::XLogger() : fileSize(0), sizeLimit(0) {}
+XLogger::XLogger() : m_fileSize(0), m_sizeLimit(0) {}
 
-XLogger::XLogger(std::string tmp_fileName, std::string tmp_filePath) : fileSize(0), sizeLimit(0)
+XLogger::XLogger(std::string tmp_fileName, std::string tmp_filePath) : m_fileSize(0), m_sizeLimit(0)
 {
     Initialize(tmp_fileName, tmp_filePath);
 }
 
-XLogger::XLogger(std::string filePathAndName) : fileSize(0), sizeLimit(0)
+XLogger::XLogger(std::string filePathAndName) : m_fileSize(0), m_sizeLimit(0)
 {
     Initialize(filePathAndName);
 }
 
 XLogger::~XLogger()
 {
-    fileStream.close();
+    m_fileStream.close();
 }
 
 void XLogger::Initialize(std::string tmp_fileName, std::string tmp_filePath)
 {
-    filePathAndName = tmp_filePath + tmp_fileName;
-    fileStream.open(filePathAndName, std::ios::out | std::ios::app);
-    printf("XLOG >>> %s\n", filePathAndName.c_str());
+    m_filePathAndName = tmp_filePath + tmp_fileName;
+    m_fileStream.open(m_filePathAndName, std::ios::out | std::ios::app);
+    printf("XLOG >>> %s\n", m_filePathAndName.c_str());
 }
 
 void XLogger::Initialize(std::string filePathAndName)
 {
-    this->filePathAndName = filePathAndName;
-    fileStream.open(filePathAndName, std::ios::out | std::ios::app);
-    printf("XLOG >>> %s\n", filePathAndName.c_str());
+    m_filePathAndName = filePathAndName;
+    m_fileStream.open(m_filePathAndName, std::ios::out | std::ios::app);
+    printf("XLOG >>> %s\n", m_filePathAndName.c_str());
 }
 
 void XLogger::Initialize()
 {
-    filePathAndName = "./XLog.txt";
-    fileStream.open(filePathAndName, std::ios::out | std::ios::app);
-    printf("XLOG >>> %s\n", filePathAndName.c_str());
+    m_filePathAndName = "./XLog.txt";
+    m_fileStream.open(m_filePathAndName, std::ios::out | std::ios::app);
+    printf("XLOG >>> %s\n", m_filePathAndName.c_str());
 }
 
 void XLogger::SetSizeLimit(unsigned long long size)
 {
-    sizeLimit = size;
+    m_sizeLimit = size;
 }
 
 void XLogger::Info_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
-    va_start(args, format);
+    va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 
@@ -86,7 +86,7 @@ void XLogger::Info_Log(const char *format, bool printSwitch, ...)
 void XLogger::Warn_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
-    va_start(args, format);
+    va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 
@@ -100,7 +100,7 @@ void XLogger::Warn_Log(const char *format, bool printSwitch, ...)
 void XLogger::Error_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
-    va_start(args, format);
+    va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 
@@ -114,7 +114,7 @@ void XLogger::Error_Log(const char *format, bool printSwitch, ...)
 void XLogger::Debug_Log(const char *file, int line, const char *format, bool printSwitch, ...)
 {
     va_list args;
-    va_start(args, format);
+    va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 
@@ -128,22 +128,22 @@ void XLogger::Debug_Log(const char *file, int line, const char *format, bool pri
 
 void XLogger::Write(std::string text)
 {
-    std::lock_guard<std::mutex> guard(writeLock);
+    std::lock_guard<std::mutex> guard(m_writeLock);
 
     GetFileSize();
-    if (sizeLimit > 0 && fileSize >= sizeLimit)
+    if (m_sizeLimit > 0 && m_fileSize >= m_sizeLimit)
     {
-        fileStream.close();
-        fileStream.open(filePathAndName, std::ios::out);
+        m_fileStream.close();
+        m_fileStream.open(m_filePathAndName, std::ios::out);
     }
 
-    fileStream << text << std::endl;
+    m_fileStream << text << std::endl;
 }
 
 void XLogger::GetFileSize()
 {
-    fileStream.seekp(0, fileStream.end);
-    fileSize = fileStream.tellp();
+    m_fileStream.seekp(0, m_fileStream.end);
+    m_fileSize = m_fileStream.tellp();
 }
 
 void XLog::Initialize(std::string fileName, std::string filePath)
@@ -169,7 +169,7 @@ void XLog::SetSizeLimit(unsigned long long size)
 void XLog::Info_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
-    va_start(args, format);
+    va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 
@@ -179,7 +179,7 @@ void XLog::Info_Log(const char *format, bool printSwitch, ...)
 void XLog::Warn_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
-    va_start(args, format);
+    va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 
@@ -189,7 +189,7 @@ void XLog::Warn_Log(const char *format, bool printSwitch, ...)
 void XLog::Error_Log(const char *format, bool printSwitch, ...)
 {
     va_list args;
-    va_start(args, format);
+    va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 
@@ -199,7 +199,7 @@ void XLog::Error_Log(const char *format, bool printSwitch, ...)
 void XLog::Debug_Log(const char *file, int line, const char *format, bool printSwitch, ...)
 {
     va_list args;
-    va_start(args, format);
+    va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 

@@ -33,13 +33,13 @@ private:
     void Write(std::string text);
     void GetFileSize();
 
-    std::string filePathAndName;
-    unsigned long long sizeLimit;
-    unsigned long long fileSize;
+    std::string m_filePathAndName;
+    unsigned long long m_sizeLimit;
+    unsigned long long m_fileSize;
 
-    std::mutex writeLock;
+    std::mutex m_writeLock;
 
-    std::fstream fileStream;
+    std::fstream m_fileStream;
 };
 
 namespace XLog
