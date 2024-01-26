@@ -68,7 +68,7 @@ void XLogger::SetSizeLimit(unsigned long long size)
     m_sizeLimit = size;
 }
 
-void XLogger::Info_Log(const char *format, bool printSwitch, ...)
+void XLogger::Record_LevelOne(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, printSwitch);
@@ -83,7 +83,7 @@ void XLogger::Info_Log(const char *format, bool printSwitch, ...)
     Write(information);
 }
 
-void XLogger::Warn_Log(const char *format, bool printSwitch, ...)
+void XLogger::Record_LevelTwo(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, printSwitch);
@@ -97,7 +97,7 @@ void XLogger::Warn_Log(const char *format, bool printSwitch, ...)
     Write(information);
 }
 
-void XLogger::Error_Log(const char *format, bool printSwitch, ...)
+void XLogger::Record_LevelThree(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, printSwitch);
@@ -111,7 +111,7 @@ void XLogger::Error_Log(const char *format, bool printSwitch, ...)
     Write(information);
 }
 
-void XLogger::Debug_Log(const char *file, int line, const char *format, bool printSwitch, ...)
+void XLogger::Record_LevelZero(const char *file, int line, const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, printSwitch);
@@ -166,44 +166,44 @@ void XLog::SetSizeLimit(unsigned long long size)
     globalLogger.SetSizeLimit(size);
 }
 
-void XLog::Info_Log(const char *format, bool printSwitch, ...)
+void XLog::Record_LevelOne(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 
-    globalLogger.Info_Log(text.c_str(), printSwitch);
+    globalLogger.Record_LevelOne(text.c_str(), printSwitch);
 }
 
-void XLog::Warn_Log(const char *format, bool printSwitch, ...)
+void XLog::Record_LevelTwo(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 
-    globalLogger.Warn_Log(text.c_str(), printSwitch);
+    globalLogger.Record_LevelTwo(text.c_str(), printSwitch);
 }
 
-void XLog::Error_Log(const char *format, bool printSwitch, ...)
+void XLog::Record_LevelThree(const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 
-    globalLogger.Error_Log(text.c_str(), printSwitch);
+    globalLogger.Record_LevelThree(text.c_str(), printSwitch);
 }
 
-void XLog::Debug_Log(const char *file, int line, const char *format, bool printSwitch, ...)
+void XLog::Record_LevelZero(const char *file, int line, const char *format, bool printSwitch, ...)
 {
     va_list args;
     va_start(args, printSwitch);
     std::string text = Processing(format, args);
     va_end(args);
 
-    globalLogger.Debug_Log(file, line, text.c_str(), printSwitch);
+    globalLogger.Record_LevelZero(file, line, text.c_str(), printSwitch);
 }
 
 std::string Processing(const char *format, va_list args)
@@ -348,7 +348,7 @@ void ConvertFormat(std::string &originData, FormatType type)
         break;
 
     default:
-        originData = "///convert Error_Log///";
+        originData = "///convert Record_LevelThree///";
         break;
     }
 
