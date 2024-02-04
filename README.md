@@ -1,16 +1,15 @@
->>>生成测试程序
+⚡生成测试程序
 g++ -o bin/XLogTest -Iinc src/main.cpp src/xlog.cpp
 
->>>生成动态链接库
+⚡生成动态链接库
 g++ -o lib/libxlog.so -Iinc -fPIC -shared src/xlog.cpp
 
->>>生成静态链接库
+⚡生成静态链接库
 g++ -c -o lib/xlog.o -Iinc src/xlog.cpp
 ar rcs lib/libxlog.a lib/xlog.o
 rm lib/xlog.o
 
->>>参数详解
-
+⚡参数详解
 %b 二进制
 %c 字符
 %d 十进制
